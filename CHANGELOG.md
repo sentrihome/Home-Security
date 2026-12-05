@@ -21,6 +21,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Root `.gitignore` re-anchored to the new paths; dead entries removed.
 
 ### Known issues carried over (deferred to follow-up work)
+- ~~Pi tests fail on config drift~~ → FIXED: `pi_hub/config.py` was missing 14
+  constants the production code and tests reference (`DRIVE_KEY_PATH`,
+  `DRIVE_FOLDER_NAME`, `DETECT_*`, `CLIP_DURATION_SEC`, `LOG_DIR`,
+  `MEDIAMTX_RTSP_URL`, `DRIVE_OAUTH_CLIENT_PATH`). Added with values matching
+  the model source repo (PASCAL VOC 21 classes) and docs; 35/35 tests pass.
+  Note: this also means a fresh hub install would have crashed on first
+  Drive/detect call — the Pi's deployed copy may carry the same bug.
+
 - Pi HTTP API (`src/pi/pi_hub`) has no authentication — LAN-only by assumption.
 - UART parity mismatch in station firmware (`UART_PARITY_ODD` vs protocol `DISABLE`).
 - Hardcoded AP credentials in `src/centralconsole/ap` (`espwifi` / `23012003`).
