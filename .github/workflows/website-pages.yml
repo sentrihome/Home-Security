@@ -2,9 +2,9 @@ name: Deploy SentriHome site
 
 on:
   push:
-    branches: [main, pie-safir-live_stream]
+    branches: [main]
     paths:
-      - 'website/**'
+      - 'src/website/**'
       - '.github/workflows/website-pages.yml'
   workflow_dispatch:
 
@@ -22,19 +22,19 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: website
+        working-directory: src/website
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: website/package-lock.json
+          cache-dependency-path: src/website/package-lock.json
       - run: npm ci
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: website/dist
+          path: src/website/dist
 
   deploy:
     needs: build

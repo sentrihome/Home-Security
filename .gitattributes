@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+# Binary assets — never touch line endings
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.stl binary
+*.obj binary
+*.zip binary
+*.pdf binary
+*.step binary
+*.f3d binary
+*.caffemodel binary
+*.mp4 binary
+*.m3u8 binary

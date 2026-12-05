@@ -1,34 +1,38 @@
+# Dependencies & build output
 node_modules/
-mobile/node_modules/
-mobile/.expo/
-mobile/dist/
-
-*.mp4
-*.ts
-!mobile/**/*.ts
-!website/**/*.ts
-.env
-credentials.json
+.expo/
+dist/
+__pycache__/
+.pydeps/
+.cache/
+.idea/
 .DS_Store
-google-oauth.json
-cloud-backend/node_modules/
-cloud-backend/tokens/
-token.json
-o;d.json
-test.mp4
+
+# Media & generated dumps
+*.mp4
 *.jpg
 *.m3u8
-.DS_Store
-__pycache__
-.pydeps/
-.idea
-.cache/
+repo-context.md
+repomix-output.xml
+
+# Secrets & local credentials
+.env
+credentials.json
+google-oauth.json
+token.json
 
 # Detection model weights — fetched + sha256-verified by
-# rasberry-pi-setup/scripts/fetch-detection-model.sh, never committed.
+# scripts/fetch-detection-model.sh, never committed.
 *.caffemodel
-rasberry-pi-setup/**/models/
+src/pi/**/models/
 
-# Website build output — GitHub Actions builds and deploys website/dist.
-website/dist/
-website/node_modules/
+# Legacy archive (kept on disk, out of git)
+archive/
+
+# Planning scratch
+.planning/
+
+# TypeScript: ignored by default (generated artifacts), app sources tracked
+*.ts
+!src/mobile/**/*.ts
+!src/website/**/*.ts

@@ -1,0 +1,28 @@
+name: Firmware build test
+
+on: push
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-station:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          . "${IDF_PATH:-/opt/esp/idf}/export.sh"
+          idf.py build
+        working-directory: src/centralconsole/station
+
+  build-ap:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          . "${IDF_PATH:-/opt/esp/idf}/export.sh"
+          idf.py build
+        working-directory: src/centralconsole/ap
