@@ -4,8 +4,13 @@
 #include "esp_event_base.h"
 #include "esp_log.h"
 #include "display.h"
+#include "mdns.h"
 
 static const char *TAG = "Wifi";
+
+// .local name the console advertises, so the Pi can resolve it (architecture §16,
+// "Pi<->S3 link"). Single label: no dots, lowercase alnum + hyphen.
+static const char *MDNS_HOSTNAME = "home-security-console";
 
 
 static void wifi_event_handler(void *event_handler_arg,
@@ -41,6 +46,10 @@ static void wifi_event_handler(void *event_handler_arg,
         bool queue_flag_for_wifi_connection = true;
         xQueueSend(wait_for_wifi_to_connect, &queue_flag_for_wifi_connection, pdMS_TO_TICKS(5000));
         ESP_LOGI(TAG, "Got IP ");
+
+        // STA has an IP now — safe to advertise ourselves over mDNS. mdns_s::init
+        // no-ops if already up, so re-fires on reconnect are harmless.
+        mdns.init(MDNS_HOSTNAME);
     }
 }
 

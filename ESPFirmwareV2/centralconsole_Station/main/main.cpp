@@ -64,7 +64,9 @@ extern "C" void app_main(void)
 
   storage.init();
   wifi_init();
-  wifi_start(storage.read("ssid"), storage.read("pass"));
+  // Hardcoded prototype creds (Anurag's iPhone personal hotspot). Swap back to
+  // storage.read("ssid") / storage.read("pass") once phone pairing supplies real creds.
+  wifi_start("Anurag's iPhone", "55555555");
   uart.init();
   keypad.init();
 
