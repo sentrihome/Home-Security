@@ -24,8 +24,9 @@ tests/               Empty skeleton — real tests come with future CI (Pi tests
                      currently live in src/pi/tests/)
 ```
 
-Note: Pi auto-deploy CI was deprecated 2026-12-05 and will be redesigned (the
-website Pages workflow is the exception — it is maintained). Do not add other
+Note: Pi auto-deploy CI was deprecated 2026-12-05 and will be redesigned.
+Maintained workflows: website Pages deploy (`website-pages.yml`) and build-only
+firmware CI (`firmware-build.yml`, runs on every push). Do not add other
 workflows without asking.
 
 ## Branch naming

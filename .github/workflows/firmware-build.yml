@@ -1,0 +1,20 @@
+name: Firmware build test
+
+on: push
+
+jobs:
+  build-station:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: idf.py build
+        working-directory: src/centralconsole/station
+
+  build-ap:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: idf.py build
+        working-directory: src/centralconsole/ap
