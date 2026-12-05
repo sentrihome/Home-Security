@@ -12,9 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `docs/ARCHITECTURE.md`); repo-wide automation to `scripts/`; Pi bootstrap/deploy
   scripts, systemd units and mediamtx config to `infrastructure/`; design assets
   (3D models, prints, circuit exports) to `assets/`; empty `tests/` skeleton added.
-- **Deprecated all GitHub Actions workflows** (`web.yml`, `pi-deploy.yml`,
-  `website-pages.yml`). CI will be redesigned; until then the Pi deploys manually
+- **Deprecated the Pi auto-deploy and broken `web.yml` workflows** (`pi-deploy.yml`,
+  `web.yml`); Pi CI will be redesigned later — until then the Pi deploys manually
   (`infrastructure/deploy-to-pi.sh`) or via `scripts/ci-pull-deploy.sh` on the Pi.
+  The website Pages workflow (`website-pages.yml`) is restored and repathed to
+  `src/website/`.
 - **Untracked from git** (kept on disk): `archive/` (legacy code, 482 MB), clangd
   `.cache/` indices, `pytest_hello_world.py` templates, empty `.gitmodules`.
 - Root `CLAUDE.md` renamed to `AGENTS.md` and rewritten for the new layout.

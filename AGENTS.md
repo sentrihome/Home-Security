@@ -24,8 +24,9 @@ tests/               Empty skeleton — real tests come with future CI (Pi tests
                      currently live in src/pi/tests/)
 ```
 
-Note: CI (GitHub Actions) was deprecated 2026-12-05 and will be redesigned.
-Do not add workflows without asking.
+Note: Pi auto-deploy CI was deprecated 2026-12-05 and will be redesigned (the
+website Pages workflow is the exception — it is maintained). Do not add other
+workflows without asking.
 
 ## Branch naming
 
