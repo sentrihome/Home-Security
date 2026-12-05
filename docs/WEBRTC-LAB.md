@@ -19,8 +19,8 @@ curl -fsSL -o mediamtx.tar.gz \
 tar -xzf mediamtx.tar.gz
 sudo install -m 755 mediamtx /usr/local/bin/mediamtx
 sudo mkdir -p /etc/mediamtx
-sudo cp rasberry-pi-setup/mediamtx/mediamtx.yml /etc/mediamtx/
-sudo cp rasberry-pi-setup/systemd/mediamtx.service /etc/systemd/system/
+sudo cp src/pi/mediamtx/mediamtx.yml /etc/mediamtx/
+sudo cp infrastructure/systemd/mediamtx.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now mediamtx
 ```

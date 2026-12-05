@@ -20,7 +20,7 @@ The local model backing this session (quantized, non-frontier) is prone to two f
 
 ESP32-S3 firmware for a home security central console. The firmware runs on an ESP32-S3 with a 480x320 TFT LCD (ILI9488), SPI touch controller, UART1 for sensor communication, and WiFi station mode. It serves as the central control panel — users arm/disarm via touch gestures, and sensor data arrives over UART from external ESP32 sensor devices.
 
-This is one of two ESP32 firmware projects in the repo. See the sibling `centralconsole_ap/` (the WROOM sensor AP firmware). For cross-project architecture, credential flows, and protocol specs, read the root-level [DOCUMENTATION.md](../../DOCUMENTATION.md) and [todo.md](../../todo.md).
+This is one of two ESP32 firmware projects in the repo. See the sibling `../ap/` (the WROOM sensor AP firmware). For cross-project architecture, credential flows, and protocol specs, read [docs/DOCUMENTATION.md](../../../docs/DOCUMENTATION.md) and [docs/TODO.md](../../../docs/TODO.md).
 
 ## Build & Flash
 

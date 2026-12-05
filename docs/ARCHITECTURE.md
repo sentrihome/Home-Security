@@ -183,7 +183,7 @@ flowchart TB
 | D17 | Sensor-network PSK lifecycle | Never regenerated on WROOM reboot — persists across reboots | Regenerating would force re-pairing every paired sensor, see §12 |
 | D18 | UART link security | Plaintext, trusted via physical enclosure only | Accepted risk given enclosed PCB, not link-layer encrypted — see §9, §23 |
 | D19 | "Encrypted SSID" terminology | Means a high-entropy random **PSK**, not literal SSID encryption | SSIDs broadcast in cleartext regardless — see §7 |
-| D20 | Pi product software | **Python SoftAP + one `pi_hub` process** (Flask); do **not** revive Node `rasberry_pi_app` or cloud `:3001` as product | SoftAP is the boot gate; live + clips share one process so they don't fight over `/dev/video0`. Old Node pushed HLS/clips to cloud — local-first serves HLS from Pi and uploads clips to Drive. Code: `rasberry-pi-setup/`. See §13 |
+| D20 | Pi product software | **Python SoftAP + one `pi_hub` process** (Flask); do **not** revive Node `rasberry_pi_app` or cloud `:3001` as product | SoftAP is the boot gate; live + clips share one process so they don't fight over `/dev/video0`. Old Node pushed HLS/clips to cloud — local-first serves HLS from Pi and uploads clips to Drive. Code: `src/pi/`. See §13 |
 
 ---
 
@@ -330,7 +330,7 @@ Open items:
 
 ## 13. Pi Setup & Product Hub
 
-The Pi runs its own independent SoftAP-based setup flow (implemented under `rasberry-pi-setup/`), separate from the console's provisioning in §4. **Confirmed: this runs first in the unified onboarding flow** — the console's setup (§4) happens after Pi initialization completes, not in parallel and not the other way around.
+The Pi runs its own independent SoftAP-based setup flow (implemented under `src/pi/`), separate from the console's provisioning in §4. **Confirmed: this runs first in the unified onboarding flow** — the console's setup (§4) happens after Pi initialization completes, not in parallel and not the other way around.
 
 **D20 (locked):** keep SoftAP in Python; run live + clips + Drive as modules of **one** hub process (`pi_hub`). Do not bring back the old Node `rasberry_pi_app` / cloud-backend split as the product path. SoftAP is the **network gate**; the hub starts only after home Wi‑Fi is up. SoftAP and hub never both bind `:4000`.
 
@@ -374,23 +374,23 @@ Boot → pi-setup.service → pi-setup-boot.sh
 | POST | `/auth/drive` | `pi_hub.drive` — refresh token from app |
 | GET | `/hls/<file>` | HLS playlist/segments |
 
-Repo layout: `rasberry-pi-setup/pi_hub/`, units in `rasberry-pi-setup/systemd/`. Detail + troubleshooting: [`rasberry-pi-setup/PI-SOFTAP-README.md`](rasberry-pi-setup/PI-SOFTAP-README.md).
+Repo layout: `src/pi/pi_hub/`, units in `infrastructure/systemd/`. Detail + troubleshooting: [`PI-SOFTAP-README.md`](PI-SOFTAP-README.md).
 
 ### Deploying changes to the Pi
 
-**CI (every push under `rasberry-pi-setup/`):** GitHub Actions workflow [`.github/workflows/pi-deploy.yml`](.github/workflows/pi-deploy.yml) SSHs to the Pi (via Tailscale when `TS_AUTHKEY` is set), `git fetch` + checkout of that commit, runs `rasberry-pi-setup/scripts/ci-pull-deploy.sh` (install + restart `pi-hub`). Secrets and one-time Pi bootstrap: [`PI-SOFTAP-README.md`](rasberry-pi-setup/PI-SOFTAP-README.md) → **CI deploy**.
+**CI: deprecated (2026-12-05).** The GitHub Actions workflows (`pi-deploy.yml`, `website-pages.yml`, `web.yml`) were removed during the repo restructure; CI will be redesigned later. Until then, deploy manually (below) or run `scripts/ci-pull-deploy.sh` directly on the Pi after a `git pull`. One-time Pi bootstrap: [`PI-SOFTAP-README.md`](PI-SOFTAP-README.md).
 
 **Manual from a LAN machine** (Pi at `192.168.0.236`, user `koushik`):
 
 ```bash
-cd rasberry-pi-setup
+cd infrastructure
 ./deploy-to-pi.sh
 # optional: PI_IP=192.168.0.236 PI_USER=koushik ./deploy-to-pi.sh
 ```
 
 What that does:
 
-1. Copies SoftAP scripts, `pi_hub/`, `systemd/*.service`, and `requirements.txt` to `/tmp/rasberry-pi-setup` on the Pi.
+1. Mirrors the repo layout (`infrastructure/`, `src/pi/`, `scripts/`) into `/tmp/rasberry-pi-setup` on the Pi.
 2. Runs `sudo ./install-pi-setup.sh` on the Pi — installs deps (Flask, ffmpeg, jq), copies files to `/home/koushik/`, installs systemd units, enables `pi-setup.service`.
 3. Hub is **not** auto-enabled for multi-user boot by itself; `pi-setup-boot.sh` starts `pi-hub` only after home Wi‑Fi succeeds.
 
@@ -405,7 +405,7 @@ curl http://192.168.0.236:4000/health     # expect "mode":"hub"
 **Iterate without full reinstall** (hub code only, Pi already provisioned):
 
 ```bash
-scp -r rasberry-pi-setup/pi_hub koushik@192.168.0.236:/home/koushik/
+scp -r src/pi/pi_hub koushik@192.168.0.236:/home/koushik/
 ssh koushik@192.168.0.236 'sudo touch /home/koushik/homesecurity/.hub-ready && sudo systemctl restart pi-hub'
 ```
 
@@ -506,7 +506,7 @@ Everything downstream depends on this link:
 4. App lists/plays clips via Drive (the user's own session) — not via the Tailscale video tunnel.
 5. Pi may prune the local cache after successful upload (retention policy TBD, §22 #9).
 
-Pi implementation (`rasberry-pi-setup/pi_hub/drive.py`) is live: motion/detection already call `drive.upload_clip()`. Uploads stay private (`drive.file` only; no "anyone with the link"). They no-op with a loud error until the phone completes §18.
+Pi implementation (`src/pi/pi_hub/drive.py`) is live: motion/detection already call `drive.upload_clip()`. Uploads stay private (`drive.file` only; no "anyone with the link"). They no-op with a loud error until the phone completes §18.
 
 ### Test targets
 
@@ -572,7 +572,7 @@ Phone implementation guide (Expo template, Cloud Console steps, Settings UX): **
 **Superseded: camera-based detection has shipped, ahead of the roadmap.** This section
 previously stated the camera was monitoring/live-view only and that the ESP32 sensor network
 was the system's **only** motion-alert trigger. That is no longer accurate. The Pi now runs
-person detection on the camera feed (`rasberry-pi-setup/pi_hub/detect.py`: MobileNet-SSD via
+person detection on the camera feed (`src/pi/pi_hub/detect.py`: MobileNet-SSD via
 OpenCV's DNN module, reading the shared MediaMTX RTSP path).
 
 There are therefore **two independent triggers** into one clip/alert pipeline:
@@ -718,7 +718,7 @@ Consolidated list, roughly in priority order for what blocks further design vs. 
 | 2026-08-02 | Resolved PIN-validation ownership: S3 validates the PIN locally, Pi is informed afterward (§20). Confirmed PIN-set flow: Phone App → Pi → console WROOM → console S3, with acknowledgment back. Flagged a new topology inconsistency: this flow has the Pi talking to the WROOM directly, which conflicts with the WROOM's documented lack of home-LAN connectivity — needs resolution before §16 can be designed (§16, §20, §22 item 1, now top priority). Added conditional UART command for PIN relay/ack (§9). |
 | 2026-08-02 | Resolved the topology question from the previous entry: **confirmed the Pi talks directly to the S3, not the WROOM.** Renamed §16 to "Pi ↔ S3 Link (Confirmed Endpoints, Transport TBD)." Removed the WROOM hop from the PIN-set flow (§20) and the conditional UART command it required (§9) — the disarm PIN never touches the WROOM. Updated D9, quick-nav, and all cross-references accordingly. Removed the now-resolved topology item from Open Items (§22). |
 | 2026-08-02 | **Full-document audit for repeated/systemic issues.** Fixed: duplicated "Terminology note" paragraph in §7 (verbatim copy-paste artifact); stale §4 step 9 still saying the WROOM pushes the PSK to the Pi (contradicted the confirmed Pi↔S3-only topology, now corrected to WROOM→S3→Pi); stale §1 diagram/prose still framing the S3-Pi link as fully unspecified and labeled "Act 6" (updated to reflect confirmed endpoints, transport TBD); §2.1 diagram not reflecting the confirmed keypad/PIN-in-NVS hardware (added). Flagged a new open item: whether arm/disarm state propagates to individual sensors or is enforced centrally (§9, §22 item 2) — §9's "commands relayed onward to sensors" line and §20's "sensors relay only while armed" line don't obviously describe the same mechanism. Noted as a general pattern: diagrams in this document have repeatedly lagged behind text-level decisions and need a deliberate check on each revision, not just prose cross-references. |
-| 2026-08-03 | **D20 — Pi software stack.** SoftAP stays Python; product features run as one `pi_hub` Flask process after home Wi‑Fi (live HLS + clips + Drive stubs). Explicitly rejected reviving Node `rasberry_pi_app` / cloud `:3001` as product. Expanded §13 with boot handoff, hub API table, and deploy instructions (`deploy-to-pi.sh`). Updated §2 Pi row, §21 out-of-scope, and `rasberry-pi-setup` docs. |
+| 2026-08-03 | **D20 — Pi software stack.** SoftAP stays Python; product features run as one `pi_hub` Flask process after home Wi‑Fi (live HLS + clips + Drive stubs). Explicitly rejected reviving Node `rasberry_pi_app` / cloud `:3001` as product. Expanded §13 with boot handoff, hub API table, and deploy instructions (`deploy-to-pi.sh`). Updated §2 Pi row, §21 out-of-scope, and `src/pi` docs. |
 | 2026-08-15 | **§4/§8 — provisioning result firmware fix.** Confirmed the S3 must signal WiFi join result on `IP_EVENT_STA_GOT_IP`, not `WIFI_EVENT_STA_CONNECTED` — association without a leased IP was reporting false success, silently killing the §16 alert path with no error surfaced anywhere. Updated §4 step 5 timeout from ~15–20s to ~9s accordingly. Collapsed §8's reason-code failure table to a confirmed binary `true`/`false` outcome — disconnect reason is captured firmware-side but not forwarded over UART or into app UX. Retry cap dropped from §8's rules: S3's reconnect loop retries indefinitely by design, since the phone already receives `false` and can re-trigger the flow without a physical-button requirement. §9/D16 reviewed and confirmed unchanged — both already specified `SYNC: 0xAA 0x55`; the `'c'`/`'8'` sync bytes seen in review were a firmware bug, not a spec deviation. |
 | 2026-08-15 | **§7 — PSK length.** Sensor-network PSK confirmed as 32-char alphanumeric (was ~20-char) — within the 63-char WPA2 PSK limit, higher entropy for the shared network secret. |
 | 2026-08-15 | **§4 — SSID confirmed static, not MAC-derived.** WROOM's persistent AP SSID is a fixed string (`"espwifi"`) for now; MAC-derivation moved from §4 step 7 to a planned item under §22 item 6, scoped to solving multi-console SSID collisions later. No security impact per D19 — SSID uniqueness was never load-bearing, only the PSK is. |

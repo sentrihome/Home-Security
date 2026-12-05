@@ -79,7 +79,7 @@ Build the part of the system that has zero external dependencies (no Pi, no app,
 
 Per D20 / README §13: SoftAP is the boot gate; `pi_hub` is one Flask process after home Wi‑Fi (live + clips + Drive stubs). Old Node `rasberry_pi_app` is **not** the product path.
 
-- [x] SoftAP wizard + static IP + boot handoff → `pi_hub` (`rasberry-pi-setup/`)
+- [x] SoftAP wizard + static IP + boot handoff → `pi_hub` (`src/pi/`)
 - [ ] Confirm the Pi setup flow matches §13's test protocol — run it fresh after deploy.
 - [ ] Confirm Pi initializes **before** console provisioning in the app onboarding UI (§4, §13).
 - [ ] Implement Tailscale install/pairing instructions and verify MagicDNS/`100.x` (§13 test 13.4).
@@ -205,7 +205,7 @@ Don't let these creep into v1 scope:
   `pi_hub.detect` runs MobileNet-SSD over OpenCV DNN on the shared MediaMTX RTSP
   feed and raises person-gated events through `pi_hub.events`. It does not replace
   the PIR sensor path (§19) — the two are independent triggers into the same clip
-  pipeline. See `rasberry-pi-setup/PI-SOFTAP-README.md`.
+  pipeline. See `PI-SOFTAP-README.md`.
 - Partial/zone arming ("stay" vs. "away" modes)
 - Auto-arm/auto-disarm via schedule or geofencing
 - OTA update mechanism (§22 #7 — needed before wide field deployment, but not for a first working unit)

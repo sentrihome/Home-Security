@@ -11,6 +11,8 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+SRC_PI="$REPO_ROOT/src/pi"
 PI_HOME="/home/koushik"
 # Canonical git clone on the Pi (boot + CI pull from here).
 PI_REPO_DIR="${PI_REPO_DIR:-$PI_HOME/apps/Home-Security}"
@@ -47,13 +49,13 @@ else
     echo "SKIP_APT=1 — not running apt-get"
 fi
 
-if [ -f "$SCRIPT_DIR/requirements.txt" ]; then
-    pip3 install --break-system-packages -r "$SCRIPT_DIR/requirements.txt" 2>/dev/null \
-        || pip3 install -r "$SCRIPT_DIR/requirements.txt" || true
+if [ -f "$SRC_PI/requirements.txt" ]; then
+    pip3 install --break-system-packages -r "$SRC_PI/requirements.txt" 2>/dev/null \
+        || pip3 install -r "$SRC_PI/requirements.txt" || true
 fi
 
 echo "Copying SoftAP files..."
-cp "$SCRIPT_DIR/pi-setup-api.py" "$PI_HOME/"
+cp "$SRC_PI/pi-setup-api.py" "$PI_HOME/"
 cp "$SCRIPT_DIR/pi-setup-boot.sh" "$PI_HOME/"
 cp "$SCRIPT_DIR/pi-setup-lib.sh" "$PI_HOME/"
 cp "$SCRIPT_DIR/pi-setup-dev.sh" "$PI_HOME/"
@@ -75,7 +77,7 @@ chown koushik:koushik "$PI_HOME/pi-setup-api.py" "$PI_HOME/pi-setup-boot.sh" \
 
 echo "Copying pi_hub package..."
 rm -rf "$PI_HOME/pi_hub"
-cp -a "$SCRIPT_DIR/pi_hub" "$PI_HOME/pi_hub"
+cp -a "$SRC_PI/pi_hub" "$PI_HOME/pi_hub"
 chown -R koushik:koushik "$PI_HOME/pi_hub"
 mkdir -p "$PI_HOME/homesecurity/hls" "$PI_HOME/homesecurity/clips" \
          "$PI_HOME/homesecurity/logs" "$PI_HOME/homesecurity/models"
@@ -83,12 +85,12 @@ echo "$PI_REPO_DIR" > "$PI_HOME/homesecurity/repo-dir"
 chown -R koushik:koushik "$PI_HOME/homesecurity"
 
 echo "Fetching object detection model (MobileNet-SSD)..."
-if [ -x "$SCRIPT_DIR/scripts/fetch-detection-model.sh" ]; then
-    "$SCRIPT_DIR/scripts/fetch-detection-model.sh" "$PI_HOME/homesecurity/models" \
+if [ -x "$REPO_ROOT/scripts/fetch-detection-model.sh" ]; then
+    "$REPO_ROOT/scripts/fetch-detection-model.sh" "$PI_HOME/homesecurity/models" \
         || echo "NOTE: model fetch failed (offline?) — detection stays off until you run
       scripts/fetch-detection-model.sh manually. The hub runs fine without it."
-elif [ -f "$SCRIPT_DIR/scripts/fetch-detection-model.sh" ]; then
-    bash "$SCRIPT_DIR/scripts/fetch-detection-model.sh" "$PI_HOME/homesecurity/models" \
+elif [ -f "$REPO_ROOT/scripts/fetch-detection-model.sh" ]; then
+    bash "$REPO_ROOT/scripts/fetch-detection-model.sh" "$PI_HOME/homesecurity/models" \
         || echo "NOTE: model fetch failed — run it manually later."
 fi
 

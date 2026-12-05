@@ -182,7 +182,7 @@ Open Setup tab, follow on-screen instructions.
 ## Layout
 
 ```
-rasberry-pi-setup/
+src/pi/
 ├── pi-setup-api.py           # SoftAP-only Flask (:4000 in setup mode)
 ├── pi-setup-boot.sh          # Gate: SoftAP vs start pi-hub
 ├── pi_hub/                   # Product hub after home Wi‑Fi

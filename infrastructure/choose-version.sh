@@ -5,7 +5,7 @@
 # Run on the Pi:
 #   ./choose-version.sh
 #   /home/koushik/choose-version.sh
-#   /home/koushik/apps/Home-Security/rasberry-pi-setup/choose-version.sh
+#   /home/koushik/apps/Home-Security/infrastructure/choose-version.sh
 
 set -euo pipefail
 
@@ -14,7 +14,7 @@ if [ -f "$PI_HOME/homesecurity/repo-dir" ]; then
     REPO_DIR="$(tr -d '[:space:]' < "$PI_HOME/homesecurity/repo-dir")"
 fi
 REPO_DIR="${REPO_DIR:-$PI_HOME/apps/Home-Security}"
-SETUP_DIR="$REPO_DIR/rasberry-pi-setup"
+SETUP_DIR="$REPO_DIR/infrastructure"
 MAX_BRANCHES="${MAX_BRANCHES:-15}"
 
 red=$'\033[1;31m'

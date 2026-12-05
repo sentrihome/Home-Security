@@ -92,7 +92,7 @@ boots and serves every other endpoint; `/detect/status` reports why detection is
 Decision logic is unit tested without hardware:
 
 ```bash
-cd rasberry-pi-setup && python3 -m unittest discover -s tests -v
+cd src/pi && python3 -m unittest discover -s tests -v
 ```
 
 ### Google Drive uploads
@@ -102,7 +102,7 @@ Clips upload to the user's Drive once the phone completes OAuth and
 `homesecurity/drive_token.json.enc`. Files land in an app-created **SentriHome**
 folder (`drive.file` scope — not shared publicly).
 
-Phone contract + Expo template: repo root `DOCUMENTATION.md`.
+Phone contract + Expo template: `docs/DOCUMENTATION.md`.
 
 Until the app ships OAuth, open the Pi’s **dev portal** and sign in there:
 

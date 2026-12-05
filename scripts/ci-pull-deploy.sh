@@ -14,7 +14,7 @@ TRACK_BRANCH="${TRACK_BRANCH:-pie-dev-testing}"
 REF="${1:-$TRACK_BRANCH}"
 SKIP_APT="${SKIP_APT:-1}"
 HUB_READY="/home/koushik/homesecurity/.hub-ready"
-SETUP_DIR="$REPO_DIR/rasberry-pi-setup"
+SETUP_DIR="$REPO_DIR/infrastructure"
 
 log() { echo "[ci-pull-deploy] $*"; }
 
@@ -49,7 +49,7 @@ fi
 
 chmod +x "$SETUP_DIR/install-pi-setup.sh" \
     "$SETUP_DIR/pi-setup-boot.sh" \
-    "$SETUP_DIR/scripts/ci-pull-deploy.sh" 2>/dev/null || true
+    "$REPO_DIR/scripts/ci-pull-deploy.sh" 2>/dev/null || true
 
 log "Running installer (SKIP_APT=$SKIP_APT)..."
 sudo SKIP_APT="$SKIP_APT" "$SETUP_DIR/install-pi-setup.sh"

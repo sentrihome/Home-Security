@@ -4,7 +4,7 @@ These cover the parts that decide whether a frame becomes an alert — class
 gating, confidence floor, cooldown suppression, and bounded backoff. All pure
 functions, so they run without OpenCV, a camera, or model weights.
 
-Run from rasberry-pi-setup/:
+Run from src/pi/:
     python3 -m unittest discover -s tests -v
 """
 

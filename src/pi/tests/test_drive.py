@@ -3,7 +3,7 @@
 No Google network, no camera. HTTP is mocked; the encrypted-at-rest store
 uses a temp directory so tests never touch the Pi's real token file.
 
-Run from rasberry-pi-setup/:
+Run from src/pi/:
     python3 -m unittest discover -s tests -v
 """
 

@@ -40,7 +40,7 @@ if [ -d "$REPO_DIR/.git" ]; then
             || log "WARNING: git pull failed (offline?) — continuing with local tree"
         HEAD=$(sudo -u koushik git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo "?")
         log "HEAD=$HEAD"
-        SETUP_DIR="$REPO_DIR/rasberry-pi-setup"
+        SETUP_DIR="$REPO_DIR/infrastructure"
         if [ -f "$SETUP_DIR/install-pi-setup.sh" ]; then
             log "Reinstalling from repo (SKIP_APT=1)"
             PI_BOOT_INSTALL=1 SKIP_APT=1 "$SETUP_DIR/install-pi-setup.sh" >>"$LOG_FILE" 2>&1 \

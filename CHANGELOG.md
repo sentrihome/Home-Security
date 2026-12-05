@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Changed
+- **Repository restructured to a standardized layout (2026-12-05).** Subsystems now
+  live under `src/` (`centralconsole/{station,ap}`, `flasher`, `pi`, `mobile`,
+  `website`); documentation moved to `docs/` (old root README spec →
+  `docs/ARCHITECTURE.md`); repo-wide automation to `scripts/`; Pi bootstrap/deploy
+  scripts, systemd units and mediamtx config to `infrastructure/`; design assets
+  (3D models, prints, circuit exports) to `assets/`; empty `tests/` skeleton added.
+- **Deprecated all GitHub Actions workflows** (`web.yml`, `pi-deploy.yml`,
+  `website-pages.yml`). CI will be redesigned; until then the Pi deploys manually
+  (`infrastructure/deploy-to-pi.sh`) or via `scripts/ci-pull-deploy.sh` on the Pi.
+- **Untracked from git** (kept on disk): `archive/` (legacy code, 482 MB), clangd
+  `.cache/` indices, `pytest_hello_world.py` templates, empty `.gitmodules`.
+- Root `CLAUDE.md` renamed to `AGENTS.md` and rewritten for the new layout.
+- Root `.gitignore` re-anchored to the new paths; dead entries removed.
+
+### Known issues carried over (deferred to follow-up work)
+- Pi HTTP API (`src/pi/pi_hub`) has no authentication — LAN-only by assumption.
+- UART parity mismatch in station firmware (`UART_PARITY_ODD` vs protocol `DISABLE`).
+- Hardcoded AP credentials in `src/centralconsole/ap` (`espwifi` / `23012003`).
+- `centralconsole/ap` duplicates and diverges from `centralconsole/station` firmware.

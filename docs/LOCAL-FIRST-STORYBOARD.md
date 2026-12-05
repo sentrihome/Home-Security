@@ -39,7 +39,7 @@
 | D8 | Remote product tunnel | Tailscale (not ngrok/Cloudflare as product) | 2026-08-02 | ngrok OK for ad-hoc dev only |
 | D9 | ESP ↔ Pi discovery | **TBD** | 2026-08-02 | mDNS or static IP — see Act 6 |
 | D10 | Cloud S3 / cloud-backend clips | Retire as product path | 2026-08-02 | Local-first + Drive instead |
-| D20 | Pi product software | Python SoftAP + one `pi_hub` (not Node `rasberry_pi_app`) | 2026-08-03 | Canonical: root README D20 / §13; deploy via `rasberry-pi-setup/deploy-to-pi.sh` |
+| D20 | Pi product software | Python SoftAP + one `pi_hub` (not Node `rasberry_pi_app`) | 2026-08-03 | Canonical: root README D20 / §13; deploy via `src/pi/deploy-to-pi.sh` |
 
 ---
 
